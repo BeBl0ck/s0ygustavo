@@ -1063,7 +1063,7 @@ button.vpill:hover { background: rgba(255, 255, 255, .26); scale: 1.03; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 </style>
 </head>
-<body class="p-contacto p-invform">
+<body class="p-contacto p-invform" data-ga="G-YE0CTRHKLR" data-clarity="znhrpbhhod">
 <div class="nav" id="nav">
   <nav class="nav-in" aria-label="Principal">
     <a class="mark" href="index.html" aria-label="Gustavo Pérez, inicio">Gustavo Pérez<b>.</b></a>
@@ -1086,7 +1086,7 @@ button.vpill:hover { background: rgba(255, 255, 255, .26); scale: 1.03; }
     <div class="wrap">
       <div class="cf-grid">
         <div>
-          <form class="cf" id="cf" novalidate data-endpoint="https://formsubmit.co/ajax/hola@bebl0ck.mx" data-bb="hola@bebl0ck.mx" data-inv="Propiedades">
+          <form class="cf" id="cf" novalidate data-clarity-mask="True" data-endpoint="https://formsubmit.co/ajax/hola@bebl0ck.mx" data-bb="hola@bebl0ck.mx" data-inv="Propiedades">
             <div class="cf-row"><label for="cf-name">Nombre</label><input id="cf-name" name="name" type="text" autocomplete="name" required></div>
             <div class="cf-row"><label for="cf-email">Correo</label><input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required></div>
             <div class="cf-row"><label for="cf-phone">Teléfono</label><input id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
@@ -1439,7 +1439,7 @@ if (!RM) $$("[data-par]").forEach(el => scrollFns.push(vh => { const r = el.getB
   function viaMail(data) {
     const to = forGus() ? GUS : BB;
     const body = Object.keys(data).filter(k => k[0] !== "_").map(k => (k === "email" ? "Correo" : k) + ": " + data[k]).join("\n");
-    sent();
+    sent(); window.s0y && s0y.mailto(data["Interés"] || data["Inversión"] || "");
     $1(".eyebrow", done).textContent = "Un paso más";
     $1("h2", done).textContent = "Envía el correo que se abrió.";
     $1("p", done).textContent = "Tus datos ya van escritos; solo confirma el envío. Si no se abrió tu correo, escribe a " + to + ".";
@@ -1462,7 +1462,7 @@ if (!RM) $$("[data-par]").forEach(el => scrollFns.push(vh => { const r = el.getB
       const r = await fetch(ENDPOINT, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(data) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) === "false") throw new Error(j.message || "error");
-      sent();
+      sent(); window.s0y && s0y.lead(label, topic ? "Contacto" : "Inversión");
     } catch (x) { viaMail(data); }
     finally { clearTimeout(timer); btn.disabled = false; btn.textContent = send; }
   });
@@ -1607,6 +1607,69 @@ if (!RM) $$("[data-par]").forEach(el => scrollFns.push(vh => { const r = el.getB
   };
   if ("IntersectionObserver" in window) new IntersectionObserver(es => { seen = es[0].isIntersecting; media(); wait(); }, { threshold: .4 }).observe(d); else seen = true;
   place();
+})();
+
+/* ---------- Measurement ----------
+   Visits, where they come from and what people use: every button and link, the investment tabs, the diagnosis payment
+   link and each form delivered. It runs only on the published site and only for the services whose id the build wrote
+   on <body>: Google Analytics, Microsoft Clarity, Meta Pixel. Nothing a visitor types is sent, only the name of the
+   control they used. */
+window.s0y = (function () {
+  const d = document.body.dataset, GA = d.ga, CL = d.clarity, PX = d.pixel;
+  const LIVE = /(^|\.)s0ygustavo\.com$/.test(location.hostname);
+  if (!LIVE || !(GA || CL || PX)) return { ev() {}, lead() {}, mailto() {} };
+  const add = src => { const t = document.createElement("script"); t.async = true; t.src = src; document.head.appendChild(t); };
+  if (GA) { window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag("js", new Date()); gtag("config", GA); add("https://www.googletagmanager.com/gtag/js?id=" + GA); }
+  if (CL) { window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); }; add("https://www.clarity.ms/tag/" + CL); }
+  if (PX) {
+    const n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+    if (!window._fbq) window._fbq = n; n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
+    add("https://connect.facebook.net/en_US/fbevents.js"); fbq("init", PX); fbq("track", "PageView");
+  }
+  const slug = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/^[\d\s]+/, "").replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  const page = location.pathname.replace(/^\/|\.html$/g, "") || "inicio";
+  function ev(name, p) {
+    name = name.slice(0, 40);
+    try { if (GA) gtag("event", name, Object.assign({ pagina: page }, p)); } catch (e) {}
+    try { if (CL) clarity("event", name); } catch (e) {}
+  }
+  const px = (name, p) => { try { if (PX) fbq("track", name, p || {}); } catch (e) {} };
+  /* the part of the page a control sits in, under a name that reads well in a report: the menu, the footer, or its section */
+  const NAMES = { gate: "nota_de_inversiones", intro: "presentacion", credo: "asesoria", regs: "reguladores", closing: "cierre", pa: "opciones_de_inversion",
+    aviso: "nota_al_final", pager: "siguiente_pagina", marcas: "marcas", show: "conferencias", social: "redes", phero: "encabezado", vdlg: "video" };
+  const where = el => {
+    if (el.closest("#nav, #menu")) return "menu";
+    if (el.closest("footer")) return "pie";
+    const sec = el.closest("section, header, dialog"); if (!sec) return "";
+    if (sec.classList.contains("cform")) return slug(sec.getAttribute("aria-label") || "formulario").slice(0, 40);
+    const k = Object.keys(NAMES).find(c => sec.classList.contains(c)); if (k) return NAMES[k];
+    const h = sec.querySelector("h1, h2");
+    return (sec.id || slug(h ? h.textContent : sec.getAttribute("aria-label") || "")).slice(0, 40);
+  };
+  const PRICE = 899;   // the diagnosis session, as shown on its card
+  addEventListener("click", e => {
+    const a = e.target.closest("a, button"); if (!a) return;
+    let text = (a.getAttribute("aria-label") || a.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60); if (!text) return;
+    const href = a.getAttribute("href") || ""; let dest = "";
+    if (/^mailto:/.test(href)) { dest = "correo"; text = "Correo"; } else if (/^tel:/.test(href)) { dest = "telefono"; text = "Teléfono"; }   // the address or number itself is never sent
+    else if (href) { try { const u = new URL(href, location.href); dest = u.host === location.host ? (u.pathname.replace(/^\/|\.html$/g, "").replace(/^index$/, "") || "inicio") + u.hash : u.host.replace(/^www\./, ""); } catch (x) {} }
+    const p = { texto: text, destino: dest, seccion: where(a) }, pay = /buy\.stripe\.com/.test(href);
+    let name = "clic_" + slug(text);
+    if (a.matches(".pa-chips button")) name = "ver_" + slug(text);                                   // an investment tab
+    else if (pay) name = "diagnostico_ir_a_pagar";
+    else if (/^platiquemos/.test(slug(text))) name = "platiquemos_" + slug(dest.split("#").pop());   // which investment form
+    ev(name, p);
+    if (pay) { ev("begin_checkout", { currency: "MXN", value: PRICE, seccion: p.seccion }); px("InitiateCheckout", { currency: "MXN", value: PRICE, content_name: "Diagnóstico 1 a 1" }); }
+  }, true);
+  return {
+    ev,
+    lead(form, kind) {   // a form entry that was really delivered
+      ev("registro_" + slug(form), { formulario: form, tipo: kind });
+      ev("generate_lead", { formulario: form, tipo: kind });
+      px("Lead", { content_name: form, content_category: kind });
+    },
+    mailto(form) { ev("registro_por_correo", { formulario: form }); }   // the service did not answer: the visitor's mail app took over
+  };
 })();
 
 runScroll();
