@@ -1061,7 +1061,16 @@ button.vpill:hover { background: rgba(255, 255, 255, .26); scale: 1.03; }
 }
 
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* Diagnosis promotion: its pieces show only while <html> has .promo (set in the head until the closing date) */
+html:not(.promo) .promo-on { display: none; }
+html.promo .promo-off { display: none; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ses-price s { order: -1; flex-basis: 100%; font-family: var(--f-serif); font-size: 22px; line-height: 1; color: var(--dim); text-decoration-thickness: 1px; }
+.ses-until { margin-top: 10px; font-size: 13px; line-height: 1.5; letter-spacing: .02em; color: var(--t2); }
+.dos-big s { font-family: var(--f-serif); font-size: 19px; line-height: 1; color: rgba(255, 255, 255, .62); text-decoration-thickness: 1px; }
 </style>
+<script>if (Date.now() < Date.UTC(2027, 0, 5, 6)) document.documentElement.classList.add("promo");</script>
 </head>
 <body class="p-inicio" data-ga="G-YE0CTRHKLR" data-clarity="znhrpbhhod">
 <div class="nav" id="nav">
@@ -1138,7 +1147,7 @@ button.vpill:hover { background: rgba(255, 255, 255, .26); scale: 1.03; }
         <figcaption><b>“Primero el diagnóstico. Después, el plan.”</b><span>Uno a uno · Tú eliges el día</span></figcaption>
       </figure>
       <div class="ses-in">
-        <span class="ses-tag">Pago único</span>
+        <span class="ses-tag promo-off">Pago único</span><span class="ses-tag promo-on">30% de descuento</span>
         <p class="ses-lab">Diagnóstico 1 a 1</p>
         <h2 id="h-sesion">Tu situación,<br>analizada a fondo.</h2>
         <ul class="ses-list">
@@ -1147,7 +1156,9 @@ button.vpill:hover { background: rgba(255, 255, 255, .26); scale: 1.03; }
           <li>Detectamos qué te frena y qué conviene hacer primero.</li>
           <li>Sales con tu diagnóstico por escrito y un plan de acción.</li>
         </ul>
-        <p class="ses-price"><b>$899 MXN</b><i>pago único</i></p>
+        <p class="ses-price promo-off"><b>$899 MXN</b><i>pago único</i></p>
+        <p class="ses-price promo-on"><s><span class="vh">Precio normal: </span>$899 MXN</s><b>$629 MXN</b><i>pago único</i></p>
+        <p class="ses-until promo-on">Precio de promoción hasta el 4 de enero.</p>
         <a class="btn ses-cta" href="https://buy.stripe.com/fZueV562S22ffha6nDeEo02" rel="noopener">Quiero mi diagnóstico</a>
         <p class="ses-note">Al terminar el pago eliges el día y la hora. ¿Dudas? <a href="contacto.html#asesoria">Escríbeme antes</a>.</p>
         <p class="ses-fine">Orientación y acompañamiento. No se garantizan rendimientos.</p>
@@ -1191,11 +1202,12 @@ button.vpill:hover { background: rgba(255, 255, 255, .26); scale: 1.03; }
       </div>
       <div class="dos-grid" data-rv style="--d:1">
         <article class="dos-card dk">
-          <span class="dos-tag">Pago único</span>
+          <span class="dos-tag promo-off">Pago único</span><span class="dos-tag promo-on">30% de descuento</span>
           <p class="dos-lab">Diagnóstico 1 a 1</p>
-          <p class="dos-big"><b>$899 MXN</b><i>pago único</i></p>
+          <p class="dos-big promo-off"><b>$899 MXN</b><i>pago único</i></p>
+          <p class="dos-big promo-on"><s><span class="vh">Precio normal: </span>$899</s><b>$629 MXN</b><i>pago único</i></p>
           <p class="dos-txt">Una sesión uno a uno con tus números y tu situación real. Sales con tu diagnóstico por escrito y un plan de acción.</p>
-          <p class="dos-it">Al terminar el pago eliges el día y la hora.</p>
+          <p class="dos-it"><span class="promo-on">Precio de promoción hasta el 4 de enero. </span>Al terminar el pago eliges el día y la hora.</p>
           <a class="btn light" href="https://buy.stripe.com/fZueV562S22ffha6nDeEo02" rel="noopener">Quiero mi diagnóstico</a>
         </article>
         <article class="dos-card">
@@ -1707,6 +1719,12 @@ if (!RM) $$("[data-par]").forEach(el => scrollFns.push(vh => { const r = el.getB
   place();
 })();
 
+/* ---------- Diagnosis promotion: the payment link carries its promotion code while the promotion is on ---------- */
+(function promo() {
+  const CODE = "DIAGNOSTICO30";
+  if (CODE && document.documentElement.classList.contains("promo")) $$('a[href^="https://buy.stripe.com/"]').forEach(a => { a.href += (a.href.includes("?") ? "&" : "?") + "prefilled_promo_code=" + CODE; });
+})();
+
 /* ---------- Measurement ----------
    Visits, where they come from and what people use: every button and link, the investment tabs, the diagnosis payment
    link and each form delivered. It runs only on the published site and only for the services whose id the build wrote
@@ -1744,7 +1762,7 @@ window.s0y = (function () {
     const h = sec.querySelector("h1, h2");
     return (sec.id || slug(h ? h.textContent : sec.getAttribute("aria-label") || "")).slice(0, 40);
   };
-  const PRICE = 899;   // the diagnosis session, as shown on its card
+  const PRICE = document.documentElement.classList.contains("promo") ? 629 : 899;   // the diagnosis session, as shown on its card
   addEventListener("click", e => {
     const a = e.target.closest("a, button"); if (!a) return;
     let text = (a.getAttribute("aria-label") || a.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60); if (!text) return;
